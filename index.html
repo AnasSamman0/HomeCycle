@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeCycle | العرض النهائي</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy: #0B1C2D;
+            --navy-light: #162f46;
+            --green: #1FA971;
+            --green-glow: #2ce69b;
+            --white: #FFFFFF;
+            --gray: #F8FAFC;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--navy);
+            overflow: hidden;
+            color: var(--navy);
+        }
+
+        /* شريط التقدم */
+        .progress-bar-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 5px;
+            background: rgba(255,255,255,0.1); z-index: 2000;
+        }
+        .progress-bar {
+            height: 100%; background: var(--green); width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--green-glow);
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            /* للتنقل السلس */
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            background-color: var(--gray);
+            padding: 40px 8%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* خلفية الشرائح الداكنة */
+        .slide.dark { 
+            background: radial-gradient(circle at top left, var(--navy-light), var(--navy)); 
+            color: var(--white); 
+        }
+
+        /* خلفية مزخرفة للشريحة الأولى */
+        .slide.intro-bg::before {
+            content: ''; position: absolute; top: -20%; left: -10%;
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(31, 169, 113, 0.1) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+        }
+
+        .academic-header {
+            display: inline-block;
+            border-bottom: 3px solid var(--green);
+            padding-bottom: 5px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: var(--green);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        h2.section-title { 
+            font-size: 38px; 
+            margin-bottom: 30px; 
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--navy);
+        }
+        .slide.dark h2.section-title { color: var(--white); }
+
+        .content-body {
+            display: grid; grid-template-columns: 1.2fr 0.8fr;
+            gap: 50px; align-items: center; flex-grow: 1;
+        }
+
+        /* تحسين إطار الصورة */
+        .visual-frame {
+            width: 100%; 
+            height: 400px;
+            background: white;
+            border-radius: 24px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            overflow: hidden; 
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15);
+            border: 8px solid rgba(255,255,255,0.5);
+            position: relative;
+        }
+        
+        .visual-frame img { 
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .visual-frame:hover img { transform: scale(1.05); }
+
+        ul { list-style: none; }
+        li {
+            font-size: 22px; margin-bottom: 20px;
+            display: flex; align-items: flex-start; gap: 15px;
+            line-height: 1.6;
+            opacity: 0; transform: translateY(20px); /* للأنيميشن */
+            transition: all 0.5s ease;
+        }
+        li i { color: var(--green); margin-top: 6px; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(31,169,113,0.3)); }
+
+        /* تحسين الجدول */
+        .styled-table { 
+            width: 100%; border-collapse: separate; border-spacing: 0 10px; margin-top: 10px; font-size: 20px; 
+        }
+        .styled-table th { color: var(--navy); padding: 20px; text-align: right; font-weight: 800; border-bottom: 2px solid var(--green); }
+        .styled-table td { background: white; padding: 20px; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+        .styled-table tr td:first-child { border-radius: 0 15px 15px 0; border-right: 1px solid #eee; }
+        .styled-table tr td:last-child { border-radius: 15px 0 0 15px; border-left: 1px solid #eee; }
+        .styled-table tr { box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: transform 0.2s; }
+        .styled-table tr:hover { transform: translateX(-5px); }
+
+        /* البطاقات */
+        .card {
+            background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-10px); border-bottom: 4px solid var(--green); }
+
+        .speaker-badge {
+            position: absolute; top: 30px; left: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--navy); padding: 8px 20px;
+            border-radius: 30px; font-weight: 700; font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 8px;
+            z-index: 10;
+        }
+        .slide.dark .speaker-badge { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); }
+
+        .nav-btns {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 20px; z-index: 1000;
+            background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 50px;
+            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn {
+            width: 50px; height: 50px; border-radius: 50%; border: none;
+            background: var(--navy); color: white; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { background: var(--green); transform: scale(1.1); }
+        .btn:active { transform: scale(0.95); }
+
+        .slide-number {
+            position: absolute; bottom: 30px; right: 40px;
+            font-size: 18px; font-weight: 900; color: var(--navy); opacity: 0.3;
+        }
+        .slide.dark .slide-number { color: white; }
+
+        /* Animation Classes applied via JS */
+        .slide.active li { opacity: 1; transform: translateY(0); }
+        .slide.active .visual-frame { animation: floatImage 4s ease-in-out infinite; }
+        
+        /* Staggered animation delays for list items */
+        .slide.active li:nth-child(1) { transition-delay: 0.1s; }
+        .slide.active li:nth-child(2) { transition-delay: 0.2s; }
+        .slide.active li:nth-child(3) { transition-delay: 0.3s; }
+
+        @keyframes floatImage {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="presentation-container" id="slider">
+        
+        <section class="slide dark intro-bg">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: علي نبيل</div>
+            <div style="text-align: center; margin-top: auto; margin-bottom: auto; position: relative; z-index: 1;">
+                <div style="display: inline-block; padding: 5px 20px; border: 1px solid var(--green); border-radius: 50px; color: var(--green); font-weight: 700; margin-bottom: 20px; font-size: 14px;">مشروع ريادة الأعمال</div>
+                <h1 style="font-size: 90px; margin: 0; line-height: 1; font-weight: 900; background: linear-gradient(to bottom, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">HomeCycle</h1>
+                <h2 style="font-weight: 300; font-size: 32px; margin-top: 10px; color: #cbd5e1;">جهاز تدوير البلاستيك الذكي</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 60px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; max-width: 900px; margin-left: auto; margin-right: auto;">
+                    <div style="text-align: right;">
+                        <p style="color: var(--green); font-size: 14px; font-weight: 700; margin-bottom: 5px;">فريق العمل</p>
+                        <p style="font-size: 18px;">أنس سمان • جهاد عرباس • علي نبيل</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="color: var(--green); font-size: 14px; font-weight: 700; margin-bottom: 5px;">إشراف</p>
+                        <p style="font-size: 18px;">المهندس محمد الأقرع</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">01</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: علي نبيل</div>
+            <div class="academic-header">01. المفاهيم الأساسية</div>
+            <h2 class="section-title"><i data-lucide="award" color="#1FA971"></i> تعريف الريادة</h2>
+            <div class="content-body">
+                <ul>
+                    <li><i data-lucide="check-circle-2"></i> <strong>تحويل التحديات لفرص:</strong> النظر إلى المشاكل البيئية كمصدر للابتكار الاقتصادي.</li>
+                    <li><i data-lucide="check-circle-2"></i> <strong>الاستدامة:</strong> الابتكار في إيجاد حلول تدوم طويلاً ولا تستنزف الموارد.</li>
+                    <li><i data-lucide="check-circle-2"></i> <strong>القيمة المضافة:</strong> تقديم منتج يخدم المجتمع ويحقق عائداً مادياً ومعنوياً.</li>
+                </ul>
+                <div class="visual-frame">
+                    <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800" alt="الريادة">
+                </div>
+            </div>
+            <div class="slide-number">02</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: علي نبيل</div>
+            <div class="academic-header">02. المشكلة والحل</div>
+            <h2 class="section-title"><i data-lucide="alert-triangle" color="#1FA971"></i> لماذا هوم سايكل؟</h2>
+            <div class="content-body">
+                <div>
+                    <div style="background: #FEF2F2; padding: 20px; border-radius: 15px; border-right: 5px solid #EF4444; margin-bottom: 25px;">
+                        <h3 style="color: #991B1B; margin-bottom: 10px;">المشكلة:</h3>
+                        <p style="font-size: 20px; color: #7F1D1D;">تراكم النفايات البلاستيكية، ارتفاع تكاليف النقل، وهدر المواد الخام القابلة لإعادة الاستخدام.</p>
+                    </div>
+                    <div style="background: #ECFDF5; padding: 20px; border-radius: 15px; border-right: 5px solid var(--green);">
+                        <h3 style="color: #064E3B; margin-bottom: 10px;">الحل (HomeCycle):</h3>
+                        <p style="font-size: 20px; color: #065F46;">التدوير الفوري في الموقع (On-site Recycling) لتقليل البصمة الكربونية وتوفير مواد خام فورية.</p>
+                    </div>
+                </div>
+                <div class="visual-frame">
+                    <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800" alt="المشكلة">
+                </div>
+            </div>
+            <div class="slide-number">03</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: أنس سمان</div>
+            <div class="academic-header">03. التصميم المقترح</div>
+            <h2 class="section-title"><i data-lucide="settings" color="#1FA971"></i> معاينة الجهاز</h2>
+            <div class="content-body">
+                <div class="visual-frame">
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800" alt="HomeCycle Machine Prototype">
+                </div>
+                <ul>
+                    <li><i data-lucide="box-select"></i> <strong>تصميم مدمج:</strong> هيكل صناعي يناسب الورش الصغيرة والمطاعم.</li>
+                    <li><i data-lucide="cogs"></i> <strong>وحدات متكاملة:</strong> يضم وحدة للتقطيع (Shredder) ووحدة للصهر والبثق (Extruder).</li>
+                    <li><i data-lucide="shield-check"></i> <strong>نظام أمان:</strong> تشغيل آلي بالكامل مع حساسات حرارة وإيقاف طوارئ.</li>
+                </ul>
+            </div>
+            <div class="slide-number">04</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: أنس سمان</div>
+            <div class="academic-header">04. خارطة الطريق</div>
+            <h2 class="section-title"><i data-lucide="target" color="#1FA971"></i> أهداف المشروع</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; flex-grow: 1; align-items: start; margin-top: 20px;">
+                <div class="card">
+                    <div style="background: #dcfce7; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
+                        <i data-lucide="hourglass" color="#166534"></i>
+                    </div>
+                    <h3 style="color: var(--navy); margin-bottom: 10px;">المدى القصير</h3>
+                    <p style="color: #64748b; font-size: 16px;">بناء النموذج الأولي (Prototype) واختبار جودة شفرات التقطيع.</p>
+                </div>
+                <div class="card">
+                    <div style="background: #e0f2fe; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
+                        <i data-lucide="trending-up" color="#075985"></i>
+                    </div>
+                    <h3 style="color: var(--navy); margin-bottom: 10px;">المدى المتوسط</h3>
+                    <p style="color: #64748b; font-size: 16px;">توفير الجهاز للمنشآت الصغيرة وتسويق المنتج محلياً.</p>
+                </div>
+                <div class="card">
+                    <div style="background: #fef9c3; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
+                        <i data-lucide="globe-2" color="#854d0e"></i>
+                    </div>
+                    <h3 style="color: var(--navy); margin-bottom: 10px;">المدى الطويل</h3>
+                    <p style="color: #64748b; font-size: 16px;">تطوير نظام يعمل بالطاقة الشمسية ليكون مستقلاً طاقياً.</p>
+                </div>
+            </div>
+            <div class="slide-number">05</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: أنس سمان</div>
+            <div class="academic-header">05. المتطلبات</div>
+            <h2 class="section-title"><i data-lucide="package-search" color="#1FA971"></i> الموارد اللازمة</h2>
+            <div class="content-body">
+                <ul>
+                    <li><i data-lucide="cpu"></i> <strong>إلكترونيات:</strong> محركات DC قوية، متحكمات دقيقة (Arduino/PLC)، حساسات حرارة.</li>
+                    <li><i data-lucide="hammer"></i> <strong>ميكانيك:</strong> هيكل معدني مقاوم، شفرات فولاذية، ونظام فلترة.</li>
+                    <li><i data-lucide="users"></i> <strong>خبرات بشرية:</strong> فريق يجمع بين مهارات البرمجة، التصميم الميكانيكي، والكهرباء.</li>
+                </ul>
+                <div class="visual-frame">
+                    <img src="https://images.pexels.com/photos/2582937/pexels-photo-2582937.jpeg?auto=compress&cs=tinysrgb&w=800" alt="الموارد">
+                </div>
+            </div>
+            <div class="slide-number">06</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: جهاد عرباس</div>
+            <div class="academic-header">06. التنظيم</div>
+            <h2 class="section-title"><i data-lucide="calendar-clock" color="#1FA971"></i> الجدول الزمني والمهام</h2>
+            
+            <table class="styled-table">
+                <thead><tr><th>الطالب</th><th>المسؤولية الأساسية</th><th>الجدول الزمني</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight: bold; color: var(--navy);">علي نبيل</td>
+                        <td>إدارة المشروع، دراسة الجدوى، والتسويق</td>
+                        <td><span style="background: #e0e7ff; color: #3730a3; padding: 5px 10px; border-radius: 10px; font-size: 14px;">الأسبوع 1-2</span></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; color: var(--navy);">أنس سمان</td>
+                        <td>التصميم الميكانيكي (CAD) وتجميع الهيكل</td>
+                        <td><span style="background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 10px; font-size: 14px;">الأسبوع 3-5</span></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; color: var(--navy);">جهاد عرباس</td>
+                        <td>البرمجة، الدوائر الكهربائية، ومعايير السلامة</td>
+                        <td><span style="background: #fef9c3; color: #854d0e; padding: 5px 10px; border-radius: 10px; font-size: 14px;">الأسبوع 6-8</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="slide-number">07</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: جهاد عرباس</div>
+            <div class="academic-header">07. إدارة المخاطر</div>
+            <h2 class="section-title"><i data-lucide="shield-alert" color="#1FA971"></i> التحديات والحلول الهندسية</h2>
+            <div class="content-body">
+                <div style="background: #fff1f2; padding: 40px; border-radius: 24px; position: relative; overflow: hidden;">
+                    <i data-lucide="flame" size="100" style="position: absolute; left: -20px; bottom: -20px; color: #ffe4e6; z-index: 0;"></i>
+                    <h3 style="color: #be123c; font-size: 28px; position: relative; z-index: 1;">تحدي الأبخرة</h3>
+                    <p style="font-size: 20px; margin-top: 15px; position: relative; z-index: 1;">عند صهر البلاستيك، قد تنبعث أبخرة ضارة إذا لم يتم التحكم بدرجات الحرارة بدقة.</p>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <div style="background: #f0fdf4; padding: 30px; border-radius: 20px; margin-bottom: 20px; border-right: 5px solid var(--green);">
+                        <h3 style="color: var(--green); display: flex; align-items: center; gap: 10px;"><i data-lucide="wind"></i> الحل الأول: الفلترة</h3>
+                        <p>تركيب فلاتر كربونية نشطة (HEPA) لامتصاص الغازات قبل خروجها.</p>
+                    </div>
+                    <div style="background: #f0fdf4; padding: 30px; border-radius: 20px; border-right: 5px solid var(--green);">
+                        <h3 style="color: var(--green); display: flex; align-items: center; gap: 10px;"><i data-lucide="thermometer"></i> الحل الثاني: التحكم الذكي</h3>
+                        <p>استخدام حساسات PID لضمان عدم تجاوز درجة انصهار البلاستيك الآمنة.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">08</div>
+        </section>
+
+        <section class="slide">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: جهاد عرباس</div>
+            <div class="academic-header">08. الخلاصة</div>
+            <h2 class="section-title"><i data-lucide="sprout" color="#1FA971"></i> أثر المشروع</h2>
+            <div class="content-body">
+                <ul>
+                    <li><i data-lucide="smile-plus"></i> <strong>على الفرد:</strong> خلق مصدر دخل جديد من المخلفات المنزلية.</li>
+                    <li><i data-lucide="factory"></i> <strong>على الصناعة:</strong> توفير مادة "فلمنت" للطباعة ثلاثية الأبعاد بتكلفة منخفضة.</li>
+                    <li><i data-lucide="trees"></i> <strong>على البيئة:</strong> تقليل كميات البلاستيك التي تنتهي في المحيطات والمكبات.</li>
+                </ul>
+                <div class="visual-frame">
+                    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800" alt="الأثر البيئي">
+                </div>
+            </div>
+            <div class="slide-number">09</div>
+        </section>
+
+        <section class="slide dark" style="justify-content: center; text-align: center;">
+            <div class="speaker-badge"><i data-lucide="mic"></i> الملقي: جهاد عرباس</div>
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="margin-bottom: 30px; display: inline-block; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 50%;">
+                    <i data-lucide="heart-handshake" size="60" color="#1FA971"></i>
+                </div>
+                <h2 style="font-size: 60px; color: white; margin-bottom: 20px;">شكراً لاستماعكم</h2>
+                <p style="font-size: 24px; line-height: 1.6; color: #cbd5e1;">"الهندسة ليست مجرد بناء آلات، بل هي بناء مستقبل أفضل للإنسان والبيئة."</p>
+                <div style="margin-top: 50px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <p style="font-size: 18px; color: var(--green);">هل لديكم أي أسئلة؟</p>
+                </div>
+            </div>
+            <div class="slide-number">10</div>
+        </section>
+
+    </div>
+
+    <div class="nav-btns">
+        <button class="btn" onclick="next()" aria-label="Next Slide"><i data-lucide="chevron-left"></i></button>
+        <button class="btn" onclick="prev()" aria-label="Previous Slide"><i data-lucide="chevron-right"></i></button>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        let cur = 0;
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+        const slider = document.getElementById('slider');
+        const progressBar = document.getElementById('progressBar');
+
+        // Set initial active slide
+        update();
+
+        function update() {
+            // Update Slider Position
+            // In RTL with flex-direction row (default), items start from right.
+            // To see the next item (which is to the left), we need to move the container RIGHT (positive X).
+            slider.style.transform = `translateX(${cur * 100}vw)`;
+            
+            // Update Active Class for Animations
+            slides.forEach((s, index) => {
+                if(index === cur) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+
+            // Update Progress Bar
+            const progress = ((cur + 1) / total) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function next() {
+            if(cur < total - 1) {
+                cur++;
+                update();
+            }
+        }
+
+        function prev() {
+            if(cur > 0) {
+                cur--;
+                update();
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowLeft') next();  // In RTL logic, left is "next" content visually
+            if(e.key === 'ArrowRight') prev(); // In RTL logic, right is "back"
+        });
+    </script>
+</body>
+</html>
